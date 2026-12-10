@@ -1,0 +1,15 @@
+PRAGMA foreign_keys = ON;
+CREATE TABLE IF NOT EXISTS students (id TEXT PRIMARY KEY, full_name TEXT NOT NULL, student_number TEXT NOT NULL UNIQUE, department TEXT DEFAULT 'Accounting', role TEXT DEFAULT 'student');
+CREATE TABLE IF NOT EXISTS courses (id TEXT PRIMARY KEY, course_code TEXT NOT NULL, course_title TEXT NOT NULL, semester TEXT, academic_session TEXT, lecturer_id TEXT);
+CREATE TABLE IF NOT EXISTS course_units (course_code TEXT PRIMARY KEY, units INTEGER);
+CREATE TABLE IF NOT EXISTS lecturers (id TEXT PRIMARY KEY, full_name TEXT NOT NULL, email TEXT, staff_number TEXT, department TEXT DEFAULT 'Accounting', active INTEGER DEFAULT 1, created_at TEXT);
+CREATE TABLE IF NOT EXISTS enrollments (id TEXT PRIMARY KEY, student_id TEXT NOT NULL, course_id TEXT NOT NULL, UNIQUE(student_id,course_id));
+CREATE TABLE IF NOT EXISTS attendance_sessions (id INTEGER PRIMARY KEY, course_id TEXT NOT NULL, session_code TEXT NOT NULL UNIQUE, title TEXT NOT NULL, venue TEXT, starts_at TEXT, ends_at TEXT, active INTEGER DEFAULT 1, created_at TEXT);
+CREATE TABLE IF NOT EXISTS attendance_records (id INTEGER PRIMARY KEY AUTOINCREMENT, session_id INTEGER NOT NULL, student_id TEXT NOT NULL, student_number TEXT NOT NULL, full_name TEXT NOT NULL, checked_in_at TEXT NOT NULL, status TEXT DEFAULT 'present', UNIQUE(session_id,student_id));
+CREATE TABLE IF NOT EXISTS admin_sessions (token TEXT PRIMARY KEY, origin_token TEXT, expires_at INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS sync_events (event_id TEXT PRIMARY KEY, event_json TEXT NOT NULL, created_at TEXT NOT NULL, synced_at TEXT);
+CREATE TABLE IF NOT EXISTS hybrid_meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS admin_audit_log (id INTEGER PRIMARY KEY AUTOINCREMENT, action TEXT NOT NULL, details TEXT, created_at TEXT NOT NULL);
+CREATE INDEX IF NOT EXISTS idx_students_number ON students(student_number);
+CREATE INDEX IF NOT EXISTS idx_enrollments_student ON enrollments(student_id);
+CREATE INDEX IF NOT EXISTS idx_attendance_session ON attendance_records(session_id);
